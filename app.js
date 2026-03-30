@@ -1,16 +1,29 @@
 const express = require('express');
 const path = require('path');
-const app = express();
-const port = 3000;
+const hbs = require('hbs');
 
-// This line is the most important—it connects Express to your Travlr files
+// 1. Import routers
+const indexRouter = require('./app_server/routes/index'); 
+const travelRouter = require('./app_server/routes/travel');
+require('./app_api/models/db');
+
+const app = express();
+
+// 2. View Engine Setup
+app.set('views', path.join(__dirname, 'app_server', 'views'));
+app.set('view engine', 'hbs');
+
+// 3. Register Partials (for header/footer)
+hbs.registerPartials(path.join(__dirname, 'app_server', 'views', 'partials'));
+
+// 4. Set up Static Files 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// If a user goes to the main URL, send them the index.html
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+// 5. Wire up the Routes
+app.use('/', indexRouter);
+app.use('/travel', travelRouter);
+const apiRouter = require('./app_api/routes/index');
+app.use('/api', apiRouter);
 
-app.listen(port, () => {
-    console.log(`Travlr Getaways shell running at http://localhost:${port}`);
-});
+// 6. Export the app for bin/www
+module.exports = app;
