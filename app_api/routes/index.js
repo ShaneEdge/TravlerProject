@@ -7,4 +7,9 @@ router
     .route('/trips')
     .get(ctrlTrips.tripsList);
 
+/* GET a specific trip by its code */
+router
+    .route('/trips/:tripCode')
+    .get(ctrlTrips.tripsFindByCode);
+
 module.exports = router;
